@@ -43,13 +43,3 @@ output "backend_api_url" {
 # --------------------------------------------------
 # BANCO DE DADOS
 # --------------------------------------------------
-output "rds_endpoint" {
-  description = "Endpoint do RDS MySQL (acessível apenas de dentro da VPC)"
-  value       = aws_db_instance.mysql.address
-}
-
-output "db_password" {
-  description = "Senha do MySQL (ver com: terraform output -raw db_password)"
-  value       = random_password.db.result
-  sensitive   = true
-}

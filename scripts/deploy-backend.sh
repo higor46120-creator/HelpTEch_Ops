@@ -8,14 +8,11 @@
 source "$(dirname "$0")/common.sh"
 
 : "${BACKEND_IMAGE:?BACKEND_IMAGE não definido}"
-: "${DB_HOST:?DB_HOST não definido}"
-: "${DB_PORT:=3306}"
-: "${DB_NAME:=helptec}"
 : "${SECRETS_FILE:=.deploy-secrets.env}"
 : "${FIREBASE_CREDENTIALS_FILE:?FIREBASE_CREDENTIALS_FILE não definido}"
 : "${BACKEND_NODE_PORT:=30808}"
 : "${API_GATEWAY_URL:?API_GATEWAY_URL não definido}"
-export BACKEND_IMAGE DB_HOST DB_PORT DB_NAME BACKEND_NODE_PORT
+export BACKEND_IMAGE BACKEND_NODE_PORT
 
 setup_kubeconfig
 

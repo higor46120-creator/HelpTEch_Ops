@@ -107,7 +107,6 @@ resource "null_resource" "k8s_backend_deploy" {
     secret          = filemd5("${path.module}/scripts/k8s/backend/secret.yaml")
     manifest        = filemd5("${path.module}/scripts/k8s/backend/deployment.yaml")
     image           = var.backend_image
-    db_host         = aws_db_instance.mysql.address
     secrets_hash    = local_sensitive_file.deploy_secrets.content_sha256
     firebase_hash   = local.firebase_file_hash
     oauth2_redirect = local.frontend_oauth2_redirect_uri
@@ -130,8 +129,6 @@ resource "null_resource" "k8s_backend_deploy" {
     working_dir = path.module
     environment = merge(local.k8s_env, {
       BACKEND_IMAGE                = var.backend_image
-      DB_HOST                      = aws_db_instance.mysql.address
-      DB_PORT                      = tostring(aws_db_instance.mysql.port)
       DB_NAME                      = var.db_name
       SECRETS_FILE                 = basename(local_sensitive_file.deploy_secrets.filename)
       FIREBASE_CREDENTIALS_FILE    = var.firebase_credentials_file
