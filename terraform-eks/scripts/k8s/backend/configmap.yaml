@@ -11,4 +11,4 @@ data:
   # enviados pela integração para montar URLs públicas corretas (Swagger etc.)
   SERVER_FORWARD_HEADERS_STRATEGY: "framework"
   SERVER_TOMCAT_REMOTEIP_PROTOCOL_HEADER: "X-Helptec-Proto"
-  MONGODB_URI: "${MONGODB_URI}"
+  # MONGODB_URI fica no Secret firebase-secret (contém usuário/senha)

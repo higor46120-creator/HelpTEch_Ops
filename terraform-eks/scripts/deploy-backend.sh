@@ -32,6 +32,11 @@ set -a
 source "${SECRETS_FILE}"
 set +a
 
+if [ -z "${MONGODB_URI_B64:-}" ]; then
+  echo "❌ Erro: mongodb_uri não definido no terraform.tfvars."
+  exit 1
+fi
+
 # --------------------------------------------------
 # REDIRECT DO OAUTH2 (o Terraform já calcula: frontend no API Gateway)
 # --------------------------------------------------
@@ -43,7 +48,7 @@ export FRONTEND_OAUTH2_REDIRECT_URI
 # RENDERIZA OS MANIFESTOS
 # --------------------------------------------------
 CONFIG_YAML=$(envsubst '${FRONTEND_OAUTH2_REDIRECT_URI}' < scripts/k8s/backend/configmap.yaml)
-SECRET_YAML=$(envsubst '${FIREBASE_CREDENTIALS_BASE64} ${DB_USER_B64} ${DB_PASSWORD_B64}' < scripts/k8s/backend/secret.yaml)
+SECRET_YAML=$(envsubst '${FIREBASE_CREDENTIALS_BASE64} ${MONGODB_URI_B64}' < scripts/k8s/backend/secret.yaml)
 
 # Secret opcional: só inclui as chaves que foram informadas
 OPTIONAL_ARGS=()

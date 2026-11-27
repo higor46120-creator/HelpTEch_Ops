@@ -25,11 +25,10 @@ resource "local_sensitive_file" "deploy_secrets" {
   filename        = "${path.module}/.deploy-secrets.env"
   file_permission = "0600"
   content         = <<-EOT
-    DB_USER_B64=${base64encode(var.db_username)}
-    DB_PASSWORD_B64=${base64encode(random_password.db.result)}
     GOOGLE_CLIENT_ID_B64=${var.google_client_id != "" ? base64encode(var.google_client_id) : ""}
     GOOGLE_CLIENT_SECRET_B64=${var.google_client_secret != "" ? base64encode(var.google_client_secret) : ""}
     JWT_SECRET_B64=${var.jwt_secret != "" ? base64encode(var.jwt_secret) : ""}
+    MONGODB_URI_B64=${var.mongodb_uri != "" ? base64encode(var.mongodb_uri) : ""}
   EOT
 }
 
@@ -118,8 +117,6 @@ resource "null_resource" "k8s_backend_deploy" {
   depends_on = [
     null_resource.k8s_frontend_deploy,
     helm_release.metrics_server,
-    aws_vpc_security_group_ingress_rule.rds_from_nodes,
-    aws_vpc_security_group_ingress_rule.rds_from_cluster,
     aws_apigatewayv2_route.backend_helptec,
     aws_apigatewayv2_route.backend_proxy,
   ]
@@ -129,13 +126,11 @@ resource "null_resource" "k8s_backend_deploy" {
     working_dir = path.module
     environment = merge(local.k8s_env, {
       BACKEND_IMAGE                = var.backend_image
-      DB_NAME                      = var.db_name
       SECRETS_FILE                 = basename(local_sensitive_file.deploy_secrets.filename)
       FIREBASE_CREDENTIALS_FILE    = var.firebase_credentials_file
       FRONTEND_OAUTH2_REDIRECT_URI = local.frontend_oauth2_redirect_uri
       BACKEND_NODE_PORT            = tostring(var.backend_node_port)
       API_GATEWAY_URL              = local.backend_public_url
-      MONGODB_URI                  = var.mongodb_uri
     })
     command = "./scripts/deploy-backend.sh"
   }
